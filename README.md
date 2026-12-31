@@ -17,6 +17,12 @@ Windows and Linux. If you can open WhatsApp Web, this works.
 
 ---
 
+## Demo
+
+[![Watch the demo](promo/thumbnail.png)](promo/simple-automations-promo.mp4)
+
+A 30-second look at the prepare, review, send loop. (Click to play.)
+
 ## Quick start
 
 ```bash
