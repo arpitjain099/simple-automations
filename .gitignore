@@ -1,0 +1,15 @@
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+
+# tool output and local session
+wishes.xlsx
+*.xlsx
+.wa_newyear/
+profile/
+
+# os
+.DS_Store
