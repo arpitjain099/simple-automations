@@ -18,26 +18,30 @@ QR_CODE = [
     'canvas',
 ]
 
-# The search box at the top of the chat list (a contenteditable, not an <input>).
+# The search box at the top of the chat list. Current WhatsApp Web uses a plain
+# <input>; older builds used a contenteditable, kept as fallbacks.
 SEARCH_BOX = [
+    'div[aria-label="Chat list"] input[type="text"]',
+    'input[aria-label="Search or start a new chat"]',
     'div[contenteditable="true"][data-tab="3"]',
     'div[aria-label="Search input textbox"]',
-    'div[title="Search input textbox"]',
     '#side div[contenteditable="true"]',
 ]
 
-# A single chat row in the list.
+# A single chat row in the list. Current WhatsApp Web renders the list as a grid of
+# role="row"; older builds used role="listitem", kept as a fallback.
 CHAT_ROW = [
+    '#pane-side div[role="row"]',
+    'div[aria-label="Chat list"] div[role="row"]',
     '#pane-side div[role="listitem"]',
-    'div[aria-label="Chat list"] div[role="listitem"]',
 ]
 
 # The message composer inside an open chat.
 MESSAGE_BOX = [
     'footer div[contenteditable="true"][data-tab="10"]',
     'footer div[contenteditable="true"]',
-    'div[aria-label="Type a message"]',
     'div[aria-placeholder="Type a message"]',
+    'div[aria-label^="Type a message"]',
 ]
 
 WHATSAPP_URL = "https://web.whatsapp.com/"

@@ -30,7 +30,8 @@ python -m wa_newyear login
 # 3. draft wishes into an Excel file (scrolls your whole chat list)
 python -m wa_newyear prepare --limit 100 --out wishes.xlsx
 
-# 4. open wishes.xlsx, edit the "message" column, set "send" to yes for the ones you want
+# 4. open wishes.xlsx, edit the "message" column; every row defaults to send=yes,
+#    change it to "no" for anyone you want to skip
 
 # 5. send only the approved rows
 python -m wa_newyear send --in wishes.xlsx
@@ -104,7 +105,7 @@ look before anything goes out.
 | `name`         | prepare      | contact / group display name (used to find the chat)   |
 | `last_message` | prepare      | last-message preview, for context when you review      |
 | `message`      | prepare, you | the text that will be sent. **Edit this freely.**      |
-| `send`         | you          | `yes` to send, anything else (or blank) to skip        |
+| `send`         | you          | defaults to `yes`; change to `no` to skip that contact |
 | `status`       | send         | `sent`, `skipped`, `failed`                            |
 | `error`        | send         | the error text if a row failed                         |
 
@@ -149,6 +150,15 @@ send                          send the approved rows
   --min-delay S               min seconds between messages (default 4)
   --max-delay S               max seconds between messages (default 9)
   --dry-run                   do everything except press enter
+
+(login, prepare and send also accept:)
+  --browser auto|chrome|msedge|bundled   which browser to drive. "auto" uses your
+                              installed Chrome/Edge if found, else the bundled Chromium.
+  --cdp URL                   attach to a Chrome you started with
+                              --remote-debugging-port and reuse its logged-in session,
+                              so you skip the QR scan entirely. Example:
+                              open -a "Google Chrome" --args --remote-debugging-port=9222
+                              then: ./wa prepare --cdp http://localhost:9222
 ```
 
 ---

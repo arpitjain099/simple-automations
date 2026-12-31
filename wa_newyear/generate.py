@@ -24,9 +24,15 @@ def first_name(name: str) -> str:
     name = (name or "").strip()
     if not name:
         return "there"
-    # Group names and multi-word names: take the first token, but keep it reasonable.
+    # Phone-number-only contacts (not saved) have no real name to use.
+    if name.lstrip("+").replace(" ", "").replace("-", "").isdigit():
+        return "there"
+    # Take the first token, but only if it starts with a letter; otherwise fall back so
+    # we never greet someone as "+354" or an emoji.
     token = name.split()[0]
-    return token if token else name
+    if token and token[0].isalpha():
+        return token
+    return "there"
 
 
 def _template_message(name: str, year: int, rng: random.Random) -> str:

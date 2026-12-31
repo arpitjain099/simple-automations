@@ -20,9 +20,15 @@ def _err(msg: str):
     print(f"error: {msg}", file=sys.stderr)
 
 
+def _session(args, headless: bool):
+    browser = getattr(args, "browser", "auto")
+    channel = None if browser == "bundled" else browser
+    return Session(headless=headless, channel=channel, cdp_url=getattr(args, "cdp", None))
+
+
 def cmd_login(args) -> int:
     print("Opening WhatsApp Web. Scan the QR code with your phone if asked...")
-    with Session(headless=False) as s:
+    with _session(args, headless=False) as s:
         s.open_whatsapp()
         if s.is_logged_in(timeout_ms=4000):
             print("Already logged in. Session saved; you can run 'prepare' now.")
@@ -39,7 +45,7 @@ def cmd_login(args) -> int:
 
 def cmd_prepare(args) -> int:
     year = args.greeting_year or _next_year()
-    with Session(headless=args.headless) as s:
+    with _session(args, headless=args.headless) as s:
         s.open_whatsapp()
         if not s.is_logged_in(timeout_ms=15_000):
             _err("not logged in. Run 'python -m wa_newyear login' first.")
@@ -88,7 +94,7 @@ def cmd_send(args) -> int:
     print(f"{mode}: {len(approved)} message(s).")
 
     sent = failed = 0
-    with Session(headless=args.headless) as s:
+    with _session(args, headless=args.headless) as s:
         s.open_whatsapp()
         if not s.is_logged_in(timeout_ms=15_000):
             _err("not logged in. Run 'python -m wa_newyear login' first.")
@@ -126,7 +132,14 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = p.add_subparsers(dest="command", required=True)
 
+    def add_browser_opts(sp):
+        sp.add_argument("--browser", default="auto",
+                        help='browser to drive: auto (detect Chrome/Edge), chrome, msedge, or bundled')
+        sp.add_argument("--cdp", default=None, metavar="URL",
+                        help="attach to a running Chrome (e.g. http://localhost:9222) and reuse its session")
+
     pl = sub.add_parser("login", help="open the browser and sign in (one time)")
+    add_browser_opts(pl)
     pl.set_defaults(func=cmd_login)
 
     pp = sub.add_parser("prepare", help="draft wishes into a spreadsheet")
@@ -136,6 +149,7 @@ def build_parser() -> argparse.ArgumentParser:
     pp.add_argument("--ai", default=None, help='draft each message with an AI CLI, e.g. "claude -p"')
     pp.add_argument("--greeting-year", type=int, default=None, help="year to wish (default: next year)")
     pp.add_argument("--headless", action="store_true", help="hide the browser window")
+    add_browser_opts(pp)
     pp.set_defaults(func=cmd_prepare)
 
     ps = sub.add_parser("send", help="send the rows you approved")
@@ -144,6 +158,7 @@ def build_parser() -> argparse.ArgumentParser:
     ps.add_argument("--max-delay", type=float, default=9.0, help="max seconds between messages")
     ps.add_argument("--dry-run", action="store_true", help="do everything except press enter")
     ps.add_argument("--headless", action="store_true", help="hide the browser window")
+    add_browser_opts(ps)
     ps.set_defaults(func=cmd_send)
 
     return p

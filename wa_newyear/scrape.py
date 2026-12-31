@@ -14,18 +14,22 @@ _READ_ROWS_JS = r"""
   const pane = document.querySelector('#pane-side')
     || document.querySelector('div[aria-label="Chat list"]');
   if (!pane) return { rows: [], scrollTop: 0, scrollHeight: 0, clientHeight: 0 };
-  const items = pane.querySelectorAll('div[role="listitem"]');
+  // Current WhatsApp Web renders chats as role="row"; fall back to role="listitem".
+  let items = pane.querySelectorAll('div[role="row"]');
+  if (!items.length) items = pane.querySelectorAll('div[role="listitem"]');
   const rows = [];
   items.forEach((it) => {
-    const nameEl = it.querySelector('span[title]');
-    const name = nameEl ? (nameEl.getAttribute('title') || nameEl.textContent || '').trim() : '';
+    // The name is the first title span in the row; the last title span (if any) is the
+    // last-message preview that WhatsApp already shows in the list.
+    const titleSpans = it.querySelectorAll('span[title]');
+    if (!titleSpans.length) return;
+    const name = (titleSpans[0].getAttribute('title') || titleSpans[0].textContent || '').trim();
     if (!name) return;
-    // The preview is the last dir-tagged span in the row; may be empty.
     let preview = '';
-    const spans = it.querySelectorAll('span[dir]');
-    if (spans.length > 1) preview = (spans[spans.length - 1].textContent || '').trim();
-    // Groups show a group icon; a cheap heuristic is a comma-separated preview or the
-    // presence of a "group" aria-label. We flag best-effort; callers may ignore it.
+    if (titleSpans.length > 1) {
+      const last = titleSpans[titleSpans.length - 1];
+      preview = (last.getAttribute('title') || last.textContent || '').trim();
+    }
     const isGroup = !!it.querySelector('[data-icon="default-group"], [aria-label*="group" i]');
     rows.push({ name, preview, isGroup });
   });

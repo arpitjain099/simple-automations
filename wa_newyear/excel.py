@@ -29,7 +29,7 @@ def write(path, contacts):
             c.get("name", ""),
             c.get("preview", ""),
             c.get("message", ""),
-            "",          # send: left blank for the user to fill
+            "yes",       # send: defaults to yes; change to no to skip a contact
             "",          # status
             "",          # error
         ])
