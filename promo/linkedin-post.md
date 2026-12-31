@@ -15,6 +15,8 @@ It runs on your own machine and uses WhatsApp the way you already do: the Mac or
 Built, tested on my own contacts, and open sourced today. MIT licensed:
 github.com/arpitjain099/simple-automations
 
+If you find it useful, please give it a star. It genuinely helps.
+
 Happy 2027.
 
 #BuildInPublic #OpenSource #WhatsApp #NewYear
@@ -30,6 +32,8 @@ Same idea tonight, New Year's Eve: a tool that drafts personalized New Year wish
 Runs locally, works with the WhatsApp Mac/Windows app or web.whatsapp.com, and draws its wording from any AI or none.
 
 Open source, MIT, shipped today: github.com/arpitjain099/simple-automations
+
+If it is useful to you, please drop a star. It genuinely helps.
 
 Happy 2027.
 
